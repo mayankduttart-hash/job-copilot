@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{NAME}} | CV</title>
+<!--
+  ATS-friendly CV template: single column, real text (no images or tables for
+  layout), standard section headings. Claude copies this file per job and
+  replaces the placeholder content. Keep it to 1 page (2 max for 10+ years).
+-->
+<style>
+  @page { size: A4; margin: 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.2pt; line-height: 1.38; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2px; letter-spacing: .2px; }
+  .headline { font-size: 11pt; color: #333; margin: 0 0 4px; }
+  .contact { font-size: 9.4pt; color: #444; margin-bottom: 10px; }
+  .contact span + span::before { content: " · "; color: #999; }
+  h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1px; color: #1d4e89;
+       border-bottom: 1px solid #c9d3e0; padding-bottom: 2px; margin: 12px 0 6px; }
+  .summary { margin: 0; }
+  .role { margin-bottom: 8px; break-inside: avoid; }
+  .role-head { display: flex; justify-content: space-between; gap: 12px; }
+  .role-title { font-weight: 600; }
+  .role-dates { color: #555; white-space: nowrap; font-size: 9.6pt; }
+  .role-org { color: #444; font-size: 9.8pt; }
+  ul { margin: 3px 0 0 16px; padding: 0; }
+  li { margin: 1.5px 0; }
+  .skills p { margin: 2px 0; }
+  .skills b { font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>{{NAME}}</h1>
+  <p class="headline">{{HEADLINE tailored to the target role}}</p>
+  <div class="contact">
+    <span>{{City, Country}}</span><span>{{email}}</span><span>{{phone}}</span><span>{{linkedin.com/in/...}}</span>
+  </div>
+
+  <h2>Summary</h2>
+  <p class="summary">{{2–3 sentences: who you are, the strongest relevant proof, and what you bring to THIS role.}}</p>
+
+  <h2>Experience</h2>
+  <div class="role">
+    <div class="role-head"><span class="role-title">{{Job title}}</span><span class="role-dates">{{Mon YYYY – Mon YYYY}}</span></div>
+    <div class="role-org">{{Company}} · {{Location}}</div>
+    <ul>
+      <li>{{Achievement: action + what + measurable result, using the posting's language where it is true}}</li>
+    </ul>
+  </div>
+
+  <h2>Skills</h2>
+  <div class="skills">
+    <p><b>{{Category}}:</b> {{skill, skill, skill}}</p>
+  </div>
+
+  <h2>Education</h2>
+  <div class="role">
+    <div class="role-head"><span class="role-title">{{Degree}}</span><span class="role-dates">{{YYYY}}</span></div>
+    <div class="role-org">{{Institution}}</div>
+  </div>
+</body>
+</html>

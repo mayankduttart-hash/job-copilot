@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Copilot</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#15171c; --mute:#5f6775; --faint:#8a93a1; --line:#e4e7ec;
+  --acc:#2457c5; --acc-soft:#e9effb; --good:#18794e; --good-soft:#e6f4ec; --warn:#a15c07; --warn-soft:#fdf1e1;
+  --bad:#b42318; --bad-soft:#fdecea; --shadow:0 1px 2px rgba(16,24,40,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115; --panel:#171a20; --ink:#e8ebf0; --mute:#a0a8b5; --faint:#78818f; --line:#272b33;
+  --acc:#7aa5ff; --acc-soft:#1b2640; --good:#5cc995; --good-soft:#15291f; --warn:#f0b25a; --warn-soft:#2c2112;
+  --bad:#ff8a80; --bad-soft:#2e1614; --shadow:none;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,select{font:inherit;color:inherit}
+a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:16px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.who{color:var(--mute);font-weight:500}
+nav{display:flex;gap:4px;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+nav button{border:0;background:none;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--mute)}
+nav button.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.updated{color:var(--faint);font-size:12px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 0 10px;font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi{padding:16px}
+.kpi .v{font-size:28px;font-weight:680;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .k{color:var(--mute);font-size:12.5px}
+.kpi .s{color:var(--faint);font-size:12px;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.pad{padding:18px}
+.goal{display:flex;align-items:center;gap:16px}
+.goal .track{flex:1;height:10px;border-radius:99px;background:var(--acc-soft);overflow:hidden}
+.goal .fill{height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.goal .lbl{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+.tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tip{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--acc-soft)}
+.tip.act{background:var(--warn-soft)} .tip.warn{background:var(--bad-soft)} .tip.good{background:var(--good-soft)}
+.tip .dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--acc)}
+.tip.act .dot{background:var(--warn)} .tip.warn .dot{background:var(--bad)} .tip.good .dot{background:var(--good)}
+.tip .t{flex:1}
+.tip button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:3px 10px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.note{white-space:pre-wrap;color:var(--ink);font-size:13.5px;border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:0 0 14px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{fill:var(--faint);font-size:11px}
+.funnel{display:flex;flex-direction:column;gap:10px}
+.frow{display:grid;grid-template-columns:90px 1fr 70px;align-items:center;gap:10px;font-size:13px}
+.frow .b{height:24px;border-radius:6px;background:var(--acc);min-width:3px;transition:width .4s}
+.frow .n{font-variant-numeric:tabular-nums;color:var(--mute);text-align:right}
+/* board */
+.toolbar{display:flex;gap:12px;align-items:center;margin:22px 0 10px;flex-wrap:wrap}
+.toolbar label{color:var(--mute);font-size:13px;display:flex;gap:6px;align-items:center}
+.search{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;min-width:220px;color:var(--ink)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:color-mix(in srgb,var(--panel) 55%,var(--bg));border:1px solid var(--line);border-radius:14px;padding:10px;min-height:200px}
+.col h3{margin:2px 4px 10px;font-size:13px;display:flex;justify-content:space-between;color:var(--mute);font-weight:600}
+.col h3 span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.card .top{display:flex;gap:10px}
+.score{font-weight:700;font-size:13px;border-radius:7px;padding:3px 7px;height:fit-content;background:var(--acc-soft);color:var(--acc);font-variant-numeric:tabular-nums}
+.score.hi{background:var(--good-soft);color:var(--good)} .score.lo{background:var(--bg);color:var(--faint)}
+.card .ti{font-weight:600;line-height:1.3}
+.card .co{color:var(--mute);font-size:12.5px}
+.card .meta{color:var(--faint);font-size:12px;margin:6px 0}
+.card .note2{font-size:12px;color:var(--mute);margin-bottom:8px}
+.links{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--bg)}
+.card select{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:var(--panel);cursor:pointer}
+.empty{color:var(--faint);font-size:13px;padding:8px 4px}
+/* tables */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--mute);font-weight:600;font-size:12px}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{font-size:11.5px;border-radius:99px;padding:2px 9px;background:var(--acc-soft);color:var(--acc);white-space:nowrap}
+.pill.applied,.pill.replied,.pill.interview,.pill.offer{background:var(--good-soft);color:var(--good)}
+.pill.rejected,.pill.withdrawn,.pill.skipped{background:var(--bg);color:var(--faint);border:1px solid var(--line)}
+/* profile */
+.ring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--acc-soft) 0);display:grid;place-items:center;flex:none}
+.ring div{width:104px;height:104px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
+.ring b{font-size:30px;display:block;line-height:1} .ring small{color:var(--mute);font-size:12px}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.checks li:last-child{border:0}
+.ok{color:var(--good);font-weight:700;width:16px} .no{color:var(--warn);font-weight:700;width:16px}
+.hint{color:var(--faint);font-size:12.5px;margin-top:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><div class="logo">J</div>Job Copilot <span class="who" id="who"></span></div>
+  <nav id="nav">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="board">Board</button>
+    <button data-tab="insights">Insights</button>
+    <button data-tab="profile">Profile</button>
+  </nav>
+  <span class="updated" id="updated"></span>
+</div></header>
+
+<div class="wrap">
+  <!-- OVERVIEW -->
+  <section id="tab-overview">
+    <div class="kpis" id="kpis"></div>
+    <h2>Your coach</h2>
+    <div class="panel pad">
+      <div class="goal" id="goal"></div>
+      <div style="height:14px"></div>
+      <p class="note" id="coachNote" hidden></p>
+      <ul class="tips" id="tips"></ul>
+    </div>
+    <div class="grid2">
+      <div><h2>Weekly activity</h2><div class="panel pad">
+        <div class="legend"><span><i style="background:var(--acc-soft);border:1px solid var(--acc)"></i>Jobs found</span><span><i style="background:var(--acc)"></i>Applied</span></div>
+        <div id="chart"></div></div></div>
+      <div><h2>Funnel</h2><div class="panel pad"><div class="funnel" id="funnel"></div><p class="hint" id="rate"></p></div></div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section id="tab-board" hidden>
+    <div class="toolbar">
+      <input class="search" id="q" placeholder="Search company or role…">
+      <label><input type="checkbox" id="showSkipped"> Show skipped</label>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="tab-insights" hidden>
+    <div class="grid2">
+      <div><h2>Reply rate by source</h2><div class="panel" id="bySource"></div></div>
+      <div><h2>Reply rate by fit score</h2><div class="panel" id="byScore"></div></div>
+    </div>
+    <h2>Recent activity</h2><div class="panel" id="activity"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="tab-profile" hidden>
+    <h2>Profile strength</h2>
+    <div class="panel pad" style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
+      <div class="ring" id="ring"><div><span><b id="pscore">0</b><small>of 100</small></span></div></div>
+      <div style="flex:1;min-width:260px"><ul class="checks" id="checks"></ul>
+        <p class="hint">To improve it, tell Claude the missing details, e.g. "add to my profile: grew Instagram followers 40% in 6 months".</p></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S = null;
+
+const COLS = [
+  {key:"shortlisted", title:"Shortlisted", match:["shortlisted","near-miss"]},
+  {key:"tailored", title:"Ready to apply", match:["tailored"]},
+  {key:"applied", title:"Applied", match:["applied"]},
+  {key:"replied", title:"Replied", match:["replied"]},
+  {key:"interview", title:"Interview", match:["interview"]},
+  {key:"offer", title:"Offer", match:["offer"]},
+  {key:"closed", title:"Closed", match:["rejected","withdrawn"]},
+];
+const LABEL = {shortlisted:"Shortlisted", "near-miss":"Near miss", tailored:"Ready to apply", applied:"Applied", replied:"Replied",
+  interview:"Interview", offer:"Offer", rejected:"Rejected", withdrawn:"Withdrawn", skipped:"Skipped"};
+
+async function load(){
+  const r = await fetch("/api/state"); S = await r.json(); render();
+}
+async function setStatus(job_id, status){
+  const r = await fetch("/api/status", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({job_id, status})});
+  if(!r.ok){ toast("Couldn't update"); return; }
+  S = await r.json(); render(); toast("Moved to " + (LABEL[status]||status));
+}
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1800); }
+
+function render(){
+  $("#who").textContent = S.name ? "· " + S.name : "";
+  $("#updated").textContent = "Updated " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  renderOverview(); renderBoard(); renderInsights(); renderProfile();
+}
+
+function renderOverview(){
+  const k = S.kpis;
+  const tiles = [
+    ["Ready to apply", k.ready, "tailored CVs waiting"],
+    ["Applied this week", k.applied_week, `goal ${S.goal}`],
+    ["Total applied", k.applied_total, `${k.scored_total} jobs scored`],
+    ["Reply rate", k.reply_rate == null ? "–" : k.reply_rate + "%", "replies ÷ applied"],
+    ["Interviews", k.interviews, `${k.offers} offer${k.offers==1?"":"s"}`],
+    ["New this week", k.found_week, "jobs found"],
+  ];
+  $("#kpis").innerHTML = tiles.map(([l,v,s]) => `<div class="panel kpi"><div class="v">${esc(v)}</div><div class="k">${esc(l)}</div><div class="s">${esc(s)}</div></div>`).join("");
+
+  const pct = Math.min(100, Math.round(100 * k.applied_week / Math.max(1, S.goal)));
+  $("#goal").innerHTML = `<b style="white-space:nowrap">Weekly goal</b><div class="track"><div class="fill" style="width:${pct}%"></div></div><span class="lbl">${k.applied_week} / ${S.goal} applied</span>`;
+
+  const note = (S.coach_note || "").trim();
+  $("#coachNote").hidden = !note; $("#coachNote").textContent = note;
+  $("#tips").innerHTML = S.coach.map(t => {
+    const job = t.job_id && S.jobs.find(j => j.job_id === t.job_id);
+    let btn = "";
+    if(job && job.status === "tailored") btn = `<button data-act="applied" data-id="${esc(job.job_id)}">Mark applied</button>`;
+    else if(job && job.status === "applied") btn = `<button data-act="replied" data-id="${esc(job.job_id)}">Got a reply</button>`;
+    return `<li class="tip ${esc(t.level)}"><span class="dot"></span><span class="t">${esc(t.text)}</span>${btn}</li>`;
+  }).join("");
+
+  // chart
+  const W=560,H=190,P=26, n=S.series.length, bw=(W-P)/n;
+  const max=Math.max(4,Math.ceil(Math.max(...S.series.map(s=>Math.max(s.found,s.applied)))/4)*4);
+  let g=""; for(let i=0;i<=4;i++){const y=P/2+(H-P*1.5)*(1-i/4); g+=`<line x1="${P}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P-6}" y="${y+4}" text-anchor="end">${Math.round(max*i/4)}</text>`;}
+  S.series.forEach((s,i)=>{
+    const x=P+i*bw+bw*.18, w=bw*.3, base=H-P;
+    const h1=(H-P*1.5)*s.found/max, h2=(H-P*1.5)*s.applied/max;
+    const d=new Date(s.week+"T00:00"); const lbl=d.toLocaleDateString([], {day:"numeric", month:"short"});
+    g+=`<rect x="${x}" y="${base-h1}" width="${w}" height="${h1}" rx="3" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width=".8"><title>${s.found} found</title></rect>`;
+    g+=`<rect x="${x+w+3}" y="${base-h2}" width="${w}" height="${h2}" rx="3" fill="var(--acc)"><title>${s.applied} applied</title></rect>`;
+    g+=`<text x="${x+w}" y="${H-6}" text-anchor="middle">${lbl}</text>`;
+  });
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Jobs found and applied per week">${g}</svg>`;
+
+  const fmax = Math.max(1, S.funnel[0].n);
+  $("#funnel").innerHTML = S.funnel.map(f => `<div class="frow"><span>${esc(f.stage)}</span><div><div class="b" style="width:${100*f.n/fmax}%"></div></div><span class="n">${f.n}</span></div>`).join("");
+  $("#rate").textContent = k.applied_total ? `Of ${k.applied_total} application${k.applied_total==1?"":"s"}: ${k.reply_rate}% got a reply, ${k.interviews} reached interview.` + (k.applied_total<5?" Rates become meaningful after about 5 applications.":"") : "Funnel fills in as you mark applications as applied, replied and so on.";
+}
+
+function card(j){
+  const sc = parseInt(j.score||0); const cls = sc>=75 ? "hi" : sc<50 ? "lo" : "";
+  const files = (j.files||[]).map(f => `<a class="chip" target="_blank" href="/files/${encodeURI(f.path)}">${esc(f.label)}</a>`).join("");
+  const post = j.url ? `<a class="chip" target="_blank" rel="noopener" href="${esc(j.url)}">Posting ↗</a>` : "";
+  const opts = S.statuses.map(s => `<option value="${s}" ${s===j.status?"selected":""}>${esc(LABEL[s]||s)}</option>`).join("");
+  const age = j.days_in_stage!=null ? `${j.days_in_stage}d in stage` : "";
+  return `<div class="card">
+    <div class="top"><span class="score ${cls}">${esc(j.score||"–")}</span>
+      <div><div class="ti">${esc(j.title)}</div><div class="co">${esc(j.company)} · ${esc(j.location||"")}</div></div></div>
+    <div class="meta">${[j.salary, j.source, age].filter(Boolean).map(esc).join(" · ")}</div>
+    ${j.notes ? `<div class="note2">${esc(j.notes)}</div>` : ""}
+    <div class="links">${files}${post}</div>
+    <select data-id="${esc(j.job_id)}" aria-label="Status">${opts}</select>
+  </div>`;
+}
+
+function renderBoard(){
+  const q = $("#q").value.toLowerCase();
+  const show = $("#showSkipped").checked;
+  const jobs = S.jobs.filter(j => !q || (j.company+" "+j.title).toLowerCase().includes(q));
+  const cols = show ? [...COLS, {key:"skipped", title:"Skipped", match:["skipped"]}] : COLS;
+  $("#board").innerHTML = cols.map(c => {
+    const list = jobs.filter(j => c.match.includes(j.status)).sort((a,b)=>(b.score||0)-(a.score||0));
+    return `<div class="col"><h3>${esc(c.title)} <span>${list.length}</span></h3>${list.map(card).join("") || '<div class="empty">Nothing here yet</div>'}</div>`;
+  }).join("");
+}
+
+function rateTable(rows){
+  if(!rows.length) return `<div class="empty pad">No applications yet. This fills in once you start marking jobs as applied.</div>`;
+  return `<table><tr><th>Group</th><th class="num">Applied</th><th class="num">Replied</th><th class="num">Rate</th></tr>${
+    rows.map(r=>`<tr><td>${esc(r.group)}</td><td class="num">${r.applied}</td><td class="num">${r.replied}</td><td class="num">${r.rate}%</td></tr>`).join("")}</table>`;
+}
+function renderInsights(){
+  $("#bySource").innerHTML = rateTable(S.insights.by_source);
+  $("#byScore").innerHTML = rateTable(S.insights.by_score);
+  const ev = [...S.events].reverse();
+  const name = id => { const j=S.jobs.find(x=>x.job_id===id); return j ? `${j.company}: ${j.title}` : id; };
+  $("#activity").innerHTML = ev.length ? `<table><tr><th>Date</th><th>Job</th><th>Change</th></tr>${ev.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(name(e.job_id))}</td><td><span class="pill ${esc(e.from)}">${esc(LABEL[e.from]||e.from)}</span> → <span class="pill ${esc(e.to)}">${esc(LABEL[e.to]||e.to)}</span></td></tr>`).join("")}</table>`
+    : `<div class="empty pad">Status changes you make on the board show up here.</div>`;
+}
+
+function renderProfile(){
+  const p = S.profile;
+  $("#ring").style.setProperty("--p", p.score); $("#pscore").textContent = p.score;
+  $("#checks").innerHTML = p.items.map(i => `<li><span class="${i.ok?"ok":"no"}">${i.ok?"✓":"!"}</span><span>${esc(i.text)}</span></li>`).join("");
+}
+
+document.addEventListener("change", e => {
+  if(e.target.matches("select[data-id]")) setStatus(e.target.dataset.id, e.target.value);
+  if(e.target.id === "showSkipped") renderBoard();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if(b) setStatus(b.dataset.id, b.dataset.act);
+  const t = e.target.closest("nav button");
+  if(t){ showTab(t.dataset.tab); history.replaceState(null, "", "#"+t.dataset.tab); }
+});
+function showTab(name){
+  if(!document.getElementById("tab-"+name)) name = "overview";
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x.dataset.tab===name));
+  document.querySelectorAll("section[id^=tab-]").forEach(s => s.hidden = s.id !== "tab-"+name);
+}
+showTab(location.hash.slice(1));
+$("#q").addEventListener("input", renderBoard);
+load(); setInterval(load, 60000);
+</script>
+</body>
+</html>

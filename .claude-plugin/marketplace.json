@@ -1,0 +1,12 @@
+{
+  "name": "job-copilot",
+  "owner": { "name": "Mayank Dutt" },
+  "plugins": [
+    {
+      "name": "job-copilot",
+      "source": "./plugins/job-copilot",
+      "description": "AI job-search copilot: finds jobs, scores your fit, tailors truthful CVs and cover letters, and tracks everything in a local app with coaching feedback.",
+      "version": "0.1.0"
+    }
+  ]
+}

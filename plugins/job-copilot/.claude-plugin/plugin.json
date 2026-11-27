@@ -1,0 +1,7 @@
+{
+  "name": "job-copilot",
+  "version": "0.1.0",
+  "description": "AI job-search copilot: finds jobs, scores your fit, tailors truthful CVs and cover letters, and tracks everything in a local app with coaching feedback. You always submit.",
+  "author": { "name": "Mayank Dutt" },
+  "keywords": ["jobs", "cv", "resume", "career", "job search"]
+}

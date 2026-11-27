@@ -1,0 +1,18 @@
+{
+  "title_include": [
+    "manager"
+  ],
+  "title_exclude": [
+    "intern",
+    "junior",
+    "trainee",
+    "graduate"
+  ],
+  "locations": [
+    "remote"
+  ],
+  "currency": "USD",
+  "min_salary_month": 0,
+  "min_score": 75,
+  "weekly_goal": 10
+}
